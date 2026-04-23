@@ -1,0 +1,843 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', 'Segoe UI', sans-serif; }
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  .dash { background: #F7F8FA; min-height: 100vh; padding-bottom: 2rem; color: #1a1a2e; }
+
+  /* NAVBAR */
+  .navbar {
+    background: #fff;
+    border-bottom: 0.5px solid #e2e5ea;
+    padding: 0 24px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; margin-right: 8px; }
+  .brand-icon { width: 30px; height: 30px; background: linear-gradient(135deg, #1D4ED8 0%, #7C3AED 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+  .brand-icon svg { width: 16px; height: 16px; fill: white; }
+  .brand-name { font-size: 15px; font-weight: 600; color: #0f172a; letter-spacing: -0.3px; }
+  .brand-sub { font-size: 11px; color: #64748b; font-weight: 400; }
+  .nav-divider { width: 1px; height: 28px; background: #e2e5ea; margin: 0 4px; }
+  .nav-select {
+    height: 34px;
+    border: 0.5px solid #e2e5ea;
+    border-radius: 8px;
+    padding: 0 10px;
+    font-size: 13px;
+    background: #f8fafc;
+    color: #374151;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 500;
+  }
+  .nav-select:focus { outline: none; border-color: #1D4ED8; }
+  .nav-date {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    border: 0.5px solid #e2e5ea;
+    border-radius: 8px;
+    padding: 0 12px;
+    font-size: 12px;
+    background: #f8fafc;
+    color: #64748b;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .nav-spacer { flex: 1; }
+  .nav-badge {
+    position: relative;
+    width: 34px; height: 34px;
+    display: flex; align-items: center; justify-content: center;
+    border: 0.5px solid #e2e5ea;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #fff;
+  }
+  .nav-badge:hover { background: #f8fafc; }
+  .badge-dot { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; background: #EF4444; border-radius: 50%; border: 1.5px solid #fff; }
+  .avatar { width: 34px; height: 34px; border-radius: 8px; background: linear-gradient(135deg, #1D4ED8, #7C3AED); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: white; cursor: pointer; }
+
+  .content { padding: 20px 24px; }
+
+  /* SECTION HEADER */
+  .section-header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; margin-top: 20px; }
+  .section-title { font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.8px; }
+  .section-dot { width: 6px; height: 6px; border-radius: 50%; background: #1D4ED8; }
+
+  /* KPI CARDS */
+  .kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+  .kpi-card {
+    background: #fff;
+    border: 0.5px solid #e2e5ea;
+    border-radius: 12px;
+    padding: 14px 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 12px 12px 0 0;
+  }
+  .kpi-card.green::before { background: #22C55E; }
+  .kpi-card.blue::before { background: #1D4ED8; }
+  .kpi-card.yellow::before { background: #F59E0B; }
+  .kpi-card.red::before { background: #EF4444; }
+  .kpi-card.purple::before { background: #7C3AED; }
+  .kpi-label { font-size: 11px; color: #94a3b8; font-weight: 500; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .kpi-value { font-size: 22px; font-weight: 600; color: #0f172a; letter-spacing: -0.5px; margin-bottom: 4px; font-family: 'DM Mono', monospace; }
+  .kpi-trend { display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 500; }
+  .kpi-trend.up { color: #16A34A; }
+  .kpi-trend.down { color: #EF4444; }
+  .kpi-trend.warn { color: #D97706; }
+  .kpi-icon { position: absolute; top: 14px; right: 14px; width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .kpi-card.green .kpi-icon { background: #F0FDF4; }
+  .kpi-card.blue .kpi-icon { background: #EFF6FF; }
+  .kpi-card.yellow .kpi-icon { background: #FFFBEB; }
+  .kpi-card.red .kpi-icon { background: #FEF2F2; }
+  .kpi-card.purple .kpi-icon { background: #F5F3FF; }
+
+  /* MAIN GRID */
+  .main-grid { display: grid; grid-template-columns: 1fr 1fr 320px; gap: 14px; margin-top: 4px; }
+  .card {
+    background: #fff;
+    border: 0.5px solid #e2e5ea;
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .card-title { font-size: 13px; font-weight: 600; color: #0f172a; margin-bottom: 4px; }
+  .card-sub { font-size: 11px; color: #94a3b8; margin-bottom: 14px; }
+
+  /* HEATMAP */
+  .heatmap-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 8px 0; }
+  .hm-cell { height: 28px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.9); }
+  .hm-low { background: #BFDBFE; color: #1e40af; }
+  .hm-med { background: #60A5FA; color: #fff; }
+  .hm-high { background: #2563EB; color: #fff; }
+  .hm-crit { background: #1E3A8A; color: #fff; }
+  .hm-label { font-size: 10px; color: #94a3b8; margin-bottom: 4px; display: flex; justify-content: space-between; }
+
+  /* RISK PANEL */
+  .risk-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 0.5px solid #f1f5f9; }
+  .risk-item:last-child { border-bottom: none; }
+  .risk-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+  .risk-icon.high { background: #FEF2F2; }
+  .risk-icon.med { background: #FFFBEB; }
+  .risk-icon.low { background: #F0FDF4; }
+  .risk-name { font-size: 13px; font-weight: 600; color: #0f172a; }
+  .risk-issue { font-size: 11px; color: #64748b; margin-top: 2px; }
+  .risk-tag { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 600; letter-spacing: 0.3px; }
+  .risk-tag.high { background: #FEF2F2; color: #B91C1C; }
+  .risk-tag.med { background: #FFFBEB; color: #92400E; }
+  .risk-tag.low { background: #F0FDF4; color: #166534; }
+
+  /* CHART CONTAINERS */
+  .chart-wrap { position: relative; width: 100%; }
+
+  /* ROW 2 GRID */
+  .row2 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 14px; }
+  .row3 { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 14px; margin-top: 14px; }
+  .row4 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+
+  /* SENTIMENT */
+  .sentiment-bar { height: 10px; border-radius: 20px; background: #f1f5f9; overflow: hidden; margin: 8px 0; }
+  .sentiment-fill-pos { height: 100%; width: 72%; background: #22C55E; border-radius: 20px; }
+  .sentiment-fill-neu { height: 100%; width: 18%; background: #F59E0B; border-radius: 20px; }
+  .sentiment-fill-neg { height: 100%; width: 10%; background: #EF4444; border-radius: 20px; }
+
+  /* RATINGS */
+  .rating-big { font-size: 40px; font-weight: 700; color: #0f172a; letter-spacing: -1px; font-family: 'DM Mono', monospace; }
+  .stars { display: flex; gap: 2px; margin: 4px 0; }
+  .star { color: #F59E0B; font-size: 16px; }
+  .star.empty { color: #E2E8F0; }
+
+  /* PRICING TABLE */
+  .price-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 0.5px solid #f1f5f9; font-size: 12px; }
+  .price-row:last-child { border-bottom: none; }
+  .price-location { font-weight: 600; color: #0f172a; }
+  .price-current { color: #64748b; }
+  .price-rec { display: flex; align-items: center; gap: 4px; }
+  .price-up { color: #16A34A; font-weight: 600; }
+  .price-badge { background: #F0FDF4; color: #16A34A; font-size: 10px; padding: 2px 7px; border-radius: 20px; font-weight: 600; }
+  .price-badge.warn { background: #FFFBEB; color: #92400E; }
+
+  /* PARTNER TABLE */
+  .table-wrap { overflow: auto; }
+  table.partner { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.partner th { text-align: left; padding: 6px 8px; color: #94a3b8; font-weight: 600; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 0.5px solid #e2e5ea; }
+  table.partner td { padding: 8px 8px; color: #374151; border-bottom: 0.5px solid #f1f5f9; }
+  table.partner tr:last-child td { border-bottom: none; }
+  .rank-num { font-weight: 700; color: #94a3b8; font-family: 'DM Mono', monospace; }
+  .status-pill { display: inline-flex; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 600; }
+  .status-pill.top { background: #F0FDF4; color: #166534; }
+  .status-pill.low { background: #FEF2F2; color: #B91C1C; }
+
+  /* ACTION CENTER */
+  .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .action-item { border-radius: 10px; padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start; }
+  .action-item.critical { background: #FEF2F2; border: 0.5px solid #FCA5A5; }
+  .action-item.warning { background: #FFFBEB; border: 0.5px solid #FCD34D; }
+  .action-item.info { background: #EFF6FF; border: 0.5px solid #93C5FD; }
+  .action-item.success { background: #F0FDF4; border: 0.5px solid #86EFAC; }
+  .action-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .action-item.critical .action-icon { background: #FEE2E2; }
+  .action-item.warning .action-icon { background: #FEF3C7; }
+  .action-item.info .action-icon { background: #DBEAFE; }
+  .action-item.success .action-icon { background: #DCFCE7; }
+  .action-body { flex: 1; }
+  .action-title { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+  .action-item.critical .action-title { color: #991B1B; }
+  .action-item.warning .action-title { color: #78350F; }
+  .action-item.info .action-title { color: #1e40af; }
+  .action-item.success .action-title { color: #14532D; }
+  .action-desc { font-size: 11px; color: #6b7280; margin-bottom: 8px; line-height: 1.4; }
+  .action-btn { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px; border-radius: 6px; font-size: 11px; font-weight: 600; border: none; cursor: pointer; }
+  .action-item.critical .action-btn { background: #EF4444; color: white; }
+  .action-item.warning .action-btn { background: #F59E0B; color: white; }
+  .action-item.info .action-btn { background: #1D4ED8; color: white; }
+  .action-item.success .action-btn { background: #22C55E; color: white; }
+
+  /* HOUSEKEEPING */
+  .hk-stat { margin-bottom: 12px; }
+  .hk-label { display: flex; justify-content: space-between; font-size: 12px; color: #374151; margin-bottom: 5px; }
+  .hk-label span { font-weight: 600; }
+  .hk-bar { height: 7px; border-radius: 20px; background: #f1f5f9; overflow: hidden; }
+  .hk-fill { height: 100%; border-radius: 20px; }
+
+  /* LEAKAGE TABLE */
+  table.leak { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.leak th { text-align: left; padding: 5px 6px; color: #94a3b8; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 0.5px solid #e2e5ea; }
+  table.leak td { padding: 7px 6px; color: #374151; border-bottom: 0.5px solid #f1f5f9; }
+  table.leak tr:last-child td { border-bottom: none; }
+  .leak-flag { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 600; color: #B91C1C; background: #FEF2F2; padding: 2px 7px; border-radius: 20px; }
+
+  /* LIVE PULSE */
+  .live-dot { display: inline-block; width: 7px; height: 7px; background: #22C55E; border-radius: 50%; margin-right: 5px; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.85)} }
+
+  /* MINI SPARKLINE */
+  .sparkline { display: flex; align-items: flex-end; gap: 2px; height: 28px; }
+  .spark-bar { flex: 1; border-radius: 2px; background: #BFDBFE; transition: background 0.2s; }
+  .spark-bar.accent { background: #1D4ED8; }
+
+  /* EXTERNAL SIGNAL ITEMS */
+  .signal-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 0.5px solid #f1f5f9; font-size: 12px; }
+  .signal-item:last-child { border-bottom: none; }
+  .signal-icon { font-size: 18px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: #f8fafc; border-radius: 8px; }
+  .signal-title { font-weight: 600; color: #0f172a; font-size: 12px; }
+  .signal-desc { color: #64748b; font-size: 11px; }
+  .signal-badge { margin-left: auto; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+  .signal-badge.pos { background: #F0FDF4; color: #166534; }
+  .signal-badge.warn { background: #FFFBEB; color: #78350F; }
+  .signal-badge.info { background: #EFF6FF; color: #1e40af; }
+</style>
+
+<div class="dash">
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">Aura Command Center</div>
+        <div class="brand-sub">Regional Intelligence Dashboard</div>
+      </div>
+    </div>
+    <div class="nav-divider"></div>
+    <select class="nav-select" id="regionSel">
+      <option>Indore</option>
+      <option>Mysore</option>
+      <option>Haridwar</option>
+    </select>
+    <div class="nav-date">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      Apr 1 – Apr 23, 2025
+    </div>
+    <div class="nav-spacer"></div>
+    <div class="nav-badge">
+      <svg width="15" height="15" fill="none" stroke="#64748b" stroke-width="1.5" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+      <div class="badge-dot"></div>
+    </div>
+    <div class="avatar">RM</div>
+  </nav>
+
+  <div class="content">
+    <!-- SECTION: EXECUTIVE OVERVIEW -->
+    <div class="section-header">
+      <div class="section-dot"></div>
+      <div class="section-title">Executive Overview</div>
+      <span style="font-size:11px;color:#94a3b8;margin-left:4px;"><span class="live-dot"></span>Live</span>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card blue">
+        <div class="kpi-icon">🏨</div>
+        <div class="kpi-label">Hotels Active</div>
+        <div class="kpi-value">142</div>
+        <div class="kpi-trend up">↑ 4 this month</div>
+        <div class="sparkline" style="margin-top:8px">
+          <div class="spark-bar" style="height:40%"></div><div class="spark-bar" style="height:55%"></div>
+          <div class="spark-bar" style="height:50%"></div><div class="spark-bar" style="height:70%"></div>
+          <div class="spark-bar" style="height:65%"></div><div class="spark-bar" style="height:80%"></div>
+          <div class="spark-bar accent" style="height:90%"></div>
+        </div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-icon">📊</div>
+        <div class="kpi-label">Occupancy Rate</div>
+        <div class="kpi-value">78.3%</div>
+        <div class="kpi-trend up">↑ 3.2% vs last month</div>
+        <div class="sparkline" style="margin-top:8px">
+          <div class="spark-bar" style="height:50%"></div><div class="spark-bar" style="height:60%"></div>
+          <div class="spark-bar" style="height:55%"></div><div class="spark-bar" style="height:72%"></div>
+          <div class="spark-bar" style="height:68%"></div><div class="spark-bar" style="height:78%"></div>
+          <div class="spark-bar accent" style="height:83%"></div>
+        </div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-icon">💰</div>
+        <div class="kpi-label">Avg Rev/Hotel</div>
+        <div class="kpi-value">₹2.4L</div>
+        <div class="kpi-trend up">↑ ₹18K vs last month</div>
+        <div class="sparkline" style="margin-top:8px">
+          <div class="spark-bar" style="height:45%"></div><div class="spark-bar" style="height:50%"></div>
+          <div class="spark-bar" style="height:60%"></div><div class="spark-bar" style="height:65%"></div>
+          <div class="spark-bar" style="height:70%"></div><div class="spark-bar" style="height:75%"></div>
+          <div class="spark-bar accent" style="height:85%"></div>
+        </div>
+      </div>
+      <div class="kpi-card red">
+        <div class="kpi-icon">⚠️</div>
+        <div class="kpi-label">Complaint Rate</div>
+        <div class="kpi-value">4.7%</div>
+        <div class="kpi-trend down">↑ 1.2% vs last month</div>
+        <div class="sparkline" style="margin-top:8px">
+          <div class="spark-bar" style="height:30%;background:#FCA5A5"></div>
+          <div class="spark-bar" style="height:25%;background:#FCA5A5"></div>
+          <div class="spark-bar" style="height:35%;background:#FCA5A5"></div>
+          <div class="spark-bar" style="height:40%;background:#FCA5A5"></div>
+          <div class="spark-bar" style="height:38%;background:#FCA5A5"></div>
+          <div class="spark-bar" style="height:50%;background:#FCA5A5"></div>
+          <div class="spark-bar" style="height:60%;background:#EF4444"></div>
+        </div>
+      </div>
+      <div class="kpi-card yellow">
+        <div class="kpi-icon">🚫</div>
+        <div class="kpi-label">Cancellation Rate</div>
+        <div class="kpi-value">11.2%</div>
+        <div class="kpi-trend warn">↑ 0.8% vs last month</div>
+        <div class="sparkline" style="margin-top:8px">
+          <div class="spark-bar" style="height:50%;background:#FDE68A"></div>
+          <div class="spark-bar" style="height:45%;background:#FDE68A"></div>
+          <div class="spark-bar" style="height:55%;background:#FDE68A"></div>
+          <div class="spark-bar" style="height:60%;background:#FDE68A"></div>
+          <div class="spark-bar" style="height:58%;background:#FDE68A"></div>
+          <div class="spark-bar" style="height:65%;background:#FDE68A"></div>
+          <div class="spark-bar" style="height:70%;background:#F59E0B"></div>
+        </div>
+      </div>
+      <div class="kpi-card purple">
+        <div class="kpi-icon">⭐</div>
+        <div class="kpi-label">Trust Score</div>
+        <div class="kpi-value">82.1</div>
+        <div class="kpi-trend up">↑ 2.4 pts this month</div>
+        <div class="sparkline" style="margin-top:8px">
+          <div class="spark-bar" style="height:60%;background:#DDD6FE"></div>
+          <div class="spark-bar" style="height:65%;background:#DDD6FE"></div>
+          <div class="spark-bar" style="height:62%;background:#DDD6FE"></div>
+          <div class="spark-bar" style="height:70%;background:#DDD6FE"></div>
+          <div class="spark-bar" style="height:75%;background:#DDD6FE"></div>
+          <div class="spark-bar" style="height:80%;background:#DDD6FE"></div>
+          <div class="spark-bar" style="height:85%;background:#7C3AED"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION: OPERATIONAL HEALTH -->
+    <div class="section-header">
+      <div class="section-dot" style="background:#7C3AED"></div>
+      <div class="section-title">Operational Health</div>
+    </div>
+
+    <div class="main-grid">
+      <!-- Complaint Analytics -->
+      <div class="card">
+        <div class="card-title">Complaint Analytics</div>
+        <div class="card-sub">Breakdown by category · April 2025</div>
+        <div class="chart-wrap" style="height:170px;">
+          <canvas id="complaintBar" role="img" aria-label="Bar chart of complaint categories: Hygiene 34, Safety 21, Room Mismatch 18, Staff 12, Noise 8">Hygiene 34, Safety 21, Room Mismatch 18, Staff 12, Noise 8</canvas>
+        </div>
+        <div style="margin-top:12px;">
+          <div class="card-sub" style="margin-bottom:6px;">Complaint trend · last 6 months</div>
+          <div class="chart-wrap" style="height:80px;">
+            <canvas id="complaintLine" role="img" aria-label="Line chart of complaints over 6 months showing upward trend">Monthly complaints Nov-Apr: 62, 58, 71, 65, 78, 93</canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Housekeeping -->
+      <div class="card">
+        <div class="card-title">Housekeeping Performance</div>
+        <div class="card-sub">Staff metrics · current cycle</div>
+        <div class="hk-stat">
+          <div class="hk-label">Rooms cleaned on time <span style="color:#22C55E">89%</span></div>
+          <div class="hk-bar"><div class="hk-fill" style="width:89%;background:#22C55E;"></div></div>
+        </div>
+        <div class="hk-stat">
+          <div class="hk-label">Staff productivity score <span style="color:#1D4ED8">76%</span></div>
+          <div class="hk-bar"><div class="hk-fill" style="width:76%;background:#1D4ED8;"></div></div>
+        </div>
+        <div class="hk-stat">
+          <div class="hk-label">Cleaning compliance rate <span style="color:#F59E0B">64%</span></div>
+          <div class="hk-bar"><div class="hk-fill" style="width:64%;background:#F59E0B;"></div></div>
+        </div>
+        <div class="hk-stat">
+          <div class="hk-label">Linen change compliance <span style="color:#EF4444">51%</span></div>
+          <div class="hk-bar"><div class="hk-fill" style="width:51%;background:#EF4444;"></div></div>
+        </div>
+        <div class="hk-stat">
+          <div class="hk-label">Inspection pass rate <span style="color:#7C3AED">82%</span></div>
+          <div class="hk-bar"><div class="hk-fill" style="width:82%;background:#7C3AED;"></div></div>
+        </div>
+        <div style="margin-top:12px;background:#f8fafc;border-radius:8px;padding:10px;display:flex;justify-content:space-around;">
+          <div style="text-align:center;"><div style="font-size:20px;font-weight:700;color:#0f172a;font-family:'DM Mono',monospace;">312</div><div style="font-size:10px;color:#94a3b8;font-weight:500;">Active staff</div></div>
+          <div style="text-align:center;"><div style="font-size:20px;font-weight:700;color:#0f172a;font-family:'DM Mono',monospace;">2,840</div><div style="font-size:10px;color:#94a3b8;font-weight:500;">Rooms today</div></div>
+          <div style="text-align:center;"><div style="font-size:20px;font-weight:700;color:#22C55E;font-family:'DM Mono',monospace;">9.1</div><div style="font-size:10px;color:#94a3b8;font-weight:500;">Rooms/hr avg</div></div>
+        </div>
+      </div>
+
+      <!-- Risk Alerts -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+          <div class="card-title">Flagged Hotels</div>
+          <span style="font-size:10px;font-weight:600;padding:2px 8px;background:#FEF2F2;color:#B91C1C;border-radius:20px;">7 alerts</span>
+        </div>
+        <div class="card-sub">Requires immediate attention</div>
+        <div class="risk-item">
+          <div class="risk-icon high">🚨</div>
+          <div style="flex:1">
+            <div class="risk-name">Hotel Saffron Palace</div>
+            <div class="risk-issue">Multiple hygiene complaints · 3 days</div>
+          </div>
+          <span class="risk-tag high">High</span>
+        </div>
+        <div class="risk-item">
+          <div class="risk-icon high">🔥</div>
+          <div style="flex:1">
+            <div class="risk-name">Grand Stay Indore</div>
+            <div class="risk-issue">Safety inspection overdue · 12 days</div>
+          </div>
+          <span class="risk-tag high">High</span>
+        </div>
+        <div class="risk-item">
+          <div class="risk-icon med">⚡</div>
+          <div style="flex:1">
+            <div class="risk-name">Lotus View Mysore</div>
+            <div class="risk-issue">Revenue variance anomaly detected</div>
+          </div>
+          <span class="risk-tag med">Medium</span>
+        </div>
+        <div class="risk-item">
+          <div class="risk-icon med">📋</div>
+          <div style="flex:1">
+            <div class="risk-name">Heritage Inn Haridwar</div>
+            <div class="risk-issue">Compliance docs missing · 5 days</div>
+          </div>
+          <span class="risk-tag med">Medium</span>
+        </div>
+        <div class="risk-item">
+          <div class="risk-icon low">🔧</div>
+          <div style="flex:1">
+            <div class="risk-name">Riverside Comfort</div>
+            <div class="risk-issue">Maintenance requests backlog</div>
+          </div>
+          <span class="risk-tag low">Low</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROW 2: REVENUE + TRUST + COMMERCIAL -->
+    <div class="row2">
+      <!-- Revenue Leakage -->
+      <div class="card">
+        <div class="card-title">Revenue Leakage Monitor</div>
+        <div class="card-sub">Expected vs Actual occupancy · by cluster</div>
+        <div class="hm-label"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+        <div style="margin-bottom:6px;font-size:10px;color:#94a3b8;">Indore Central</div>
+        <div class="heatmap-grid">
+          <div class="hm-cell hm-low">72</div><div class="hm-cell hm-med">81</div><div class="hm-cell hm-high">88</div>
+          <div class="hm-cell hm-crit">95</div><div class="hm-cell hm-crit">97</div><div class="hm-cell hm-high">89</div><div class="hm-cell hm-med">82</div>
+        </div>
+        <div style="margin:6px 0 4px;font-size:10px;color:#94a3b8;">Mysore South</div>
+        <div class="heatmap-grid">
+          <div class="hm-cell hm-low">58</div><div class="hm-cell hm-low">63</div><div class="hm-cell hm-med">74</div>
+          <div class="hm-cell hm-med">79</div><div class="hm-cell hm-high">86</div><div class="hm-cell hm-high">91</div><div class="hm-cell hm-med">77</div>
+        </div>
+        <div style="margin:6px 0 4px;font-size:10px;color:#94a3b8;">Haridwar Ghat Zone</div>
+        <div class="heatmap-grid">
+          <div class="hm-cell hm-crit">96</div><div class="hm-cell hm-crit">98</div><div class="hm-cell hm-crit">99</div>
+          <div class="hm-cell hm-crit">97</div><div class="hm-cell hm-high">91</div><div class="hm-cell hm-high">88</div><div class="hm-cell hm-med">80</div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px;font-size:10px;color:#94a3b8;align-items:center;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:3px;"><div style="width:10px;height:10px;background:#BFDBFE;border-radius:2px;"></div>&lt;70%</div>
+          <div style="display:flex;align-items:center;gap:3px;"><div style="width:10px;height:10px;background:#60A5FA;border-radius:2px;"></div>70–85%</div>
+          <div style="display:flex;align-items:center;gap:3px;"><div style="width:10px;height:10px;background:#2563EB;border-radius:2px;"></div>85–95%</div>
+          <div style="display:flex;align-items:center;gap:3px;"><div style="width:10px;height:10px;background:#1E3A8A;border-radius:2px;"></div>&gt;95%</div>
+        </div>
+        <div style="margin-top:12px;border-top:0.5px solid #f1f5f9;padding-top:10px;">
+          <div style="font-size:11px;font-weight:600;color:#64748b;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;">Suspected Offline Bookings</div>
+          <table class="leak">
+            <thead><tr><th>Hotel</th><th>Expected</th><th>Actual</th><th>Gap</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Saffron Palace</td><td>145</td><td>89</td><td>56</td><td><span class="leak-flag">⚑ Flagged</span></td></tr>
+              <tr><td>Grand Stay</td><td>120</td><td>98</td><td>22</td><td><span class="leak-flag">⚑ Flagged</span></td></tr>
+              <tr><td>Lotus View</td><td>88</td><td>71</td><td>17</td><td><span style="font-size:10px;color:#F59E0B;background:#FFFBEB;padding:2px 6px;border-radius:20px;font-weight:600;">Review</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Customer Trust -->
+      <div class="card">
+        <div class="card-title">Customer Trust Monitor</div>
+        <div class="card-sub">Aggregated ratings & sentiment</div>
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;">
+          <div>
+            <div class="rating-big">4.2</div>
+            <div class="stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star empty">★</span></div>
+            <div style="font-size:11px;color:#94a3b8;">Based on 14,821 reviews</div>
+          </div>
+          <div style="flex:1">
+            <div class="chart-wrap" style="height:110px;">
+              <canvas id="sentimentPie" role="img" aria-label="Pie chart showing sentiment: 72% positive, 18% neutral, 10% negative">72% positive, 18% neutral, 10% negative</canvas>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Sentiment breakdown</div>
+        <div style="font-size:11px;color:#374151;margin-bottom:4px;display:flex;justify-content:space-between;"><span>Positive</span><span style="color:#16A34A;font-weight:600;">72%</span></div>
+        <div class="sentiment-bar"><div class="sentiment-fill-pos"></div></div>
+        <div style="font-size:11px;color:#374151;margin:6px 0 4px;display:flex;justify-content:space-between;"><span>Neutral</span><span style="color:#D97706;font-weight:600;">18%</span></div>
+        <div class="sentiment-bar"><div class="sentiment-fill-neu"></div></div>
+        <div style="font-size:11px;color:#374151;margin:6px 0 4px;display:flex;justify-content:space-between;"><span>Negative</span><span style="color:#EF4444;font-weight:600;">10%</span></div>
+        <div class="sentiment-bar"><div class="sentiment-fill-neg"></div></div>
+        <div style="margin-top:14px;">
+          <div style="font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Social media trend</div>
+          <div class="chart-wrap" style="height:80px;">
+            <canvas id="socialLine" role="img" aria-label="Line chart showing social media sentiment score over 6 months">Social mentions trend Apr-Oct: 320, 410, 380, 520, 490, 610</canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Commercial Intelligence -->
+      <div class="card">
+        <div class="card-title">Commercial Intelligence</div>
+        <div class="card-sub">Demand signals & smart pricing</div>
+        <div style="font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Search demand vs Bookings</div>
+        <div class="chart-wrap" style="height:90px;">
+          <canvas id="demandLine" role="img" aria-label="Line chart comparing search demand and actual bookings by week">Search vs bookings weekly correlation</canvas>
+        </div>
+        <div style="font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;margin:12px 0 6px;">External signals</div>
+        <div class="signal-item">
+          <div class="signal-icon">🌤️</div>
+          <div><div class="signal-title">Weather</div><div class="signal-desc">Pleasant weather in Mysore this week</div></div>
+          <span class="signal-badge pos">+Demand</span>
+        </div>
+        <div class="signal-item">
+          <div class="signal-icon">🎪</div>
+          <div><div class="signal-title">Festival</div><div class="signal-desc">Kumbh prep drives Haridwar inflow</div></div>
+          <span class="signal-badge pos">+28%</span>
+        </div>
+        <div class="signal-item">
+          <div class="signal-icon">✈️</div>
+          <div><div class="signal-title">Tourism</div><div class="signal-desc">Indore sees drop in tourist inflow</div></div>
+          <span class="signal-badge warn">-8%</span>
+        </div>
+        <div style="font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;margin:12px 0 6px;">Smart pricing suggestions</div>
+        <div class="price-row">
+          <span class="price-location">Haridwar Ghat</span>
+          <span class="price-current">₹1,800</span>
+          <div class="price-rec"><span class="price-up">₹2,016</span><span class="price-badge">+12%</span></div>
+        </div>
+        <div class="price-row">
+          <span class="price-location">Mysore Palace Zone</span>
+          <span class="price-current">₹2,200</span>
+          <div class="price-rec"><span class="price-up">₹2,464</span><span class="price-badge">+12%</span></div>
+        </div>
+        <div class="price-row">
+          <span class="price-location">Indore Central</span>
+          <span class="price-current">₹1,400</span>
+          <div class="price-rec"><span style="color:#EF4444;font-weight:600;">₹1,330</span><span class="price-badge warn">-5%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROW 3: PARTNER PERFORMANCE + ACTION CENTER -->
+    <div class="row4">
+      <!-- Partner Performance -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+          <div class="card-title">Partner Performance</div>
+          <div style="display:flex;gap:6px;">
+            <span style="font-size:10px;padding:2px 8px;border-radius:20px;background:#F0FDF4;color:#166534;font-weight:600;">Top 5</span>
+            <span style="font-size:10px;padding:2px 8px;border-radius:20px;background:#FEF2F2;color:#B91C1C;font-weight:600;">Bottom 5</span>
+          </div>
+        </div>
+        <div class="card-sub">Revenue · Complaints · Compliance score</div>
+        <div class="table-wrap">
+          <table class="partner">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Hotel Name</th>
+                <th>Revenue</th>
+                <th>Complaints</th>
+                <th>Compliance</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="rank-num">01</td>
+                <td style="font-weight:600;color:#0f172a;">The Grand Haridwar</td>
+                <td style="color:#16A34A;font-weight:600;">₹4.8L</td>
+                <td>2</td>
+                <td><div style="display:flex;align-items:center;gap:4px;"><div style="width:40px;height:5px;border-radius:3px;background:#f1f5f9;overflow:hidden;"><div style="width:96%;height:100%;background:#22C55E;border-radius:3px;"></div></div><span style="font-size:11px;color:#16A34A;font-weight:600;">96</span></div></td>
+                <td><span class="status-pill top">Top</span></td>
+              </tr>
+              <tr>
+                <td class="rank-num">02</td>
+                <td style="font-weight:600;color:#0f172a;">Mysore Royal Stays</td>
+                <td style="color:#16A34A;font-weight:600;">₹4.1L</td>
+                <td>3</td>
+                <td><div style="display:flex;align-items:center;gap:4px;"><div style="width:40px;height:5px;border-radius:3px;background:#f1f5f9;overflow:hidden;"><div style="width:92%;height:100%;background:#22C55E;border-radius:3px;"></div></div><span style="font-size:11px;color:#16A34A;font-weight:600;">92</span></div></td>
+                <td><span class="status-pill top">Top</span></td>
+              </tr>
+              <tr>
+                <td class="rank-num">03</td>
+                <td style="font-weight:600;color:#0f172a;">Indore Premier Inn</td>
+                <td style="color:#16A34A;font-weight:600;">₹3.6L</td>
+                <td>5</td>
+                <td><div style="display:flex;align-items:center;gap:4px;"><div style="width:40px;height:5px;border-radius:3px;background:#f1f5f9;overflow:hidden;"><div style="width:88%;height:100%;background:#22C55E;border-radius:3px;"></div></div><span style="font-size:11px;color:#16A34A;font-weight:600;">88</span></div></td>
+                <td><span class="status-pill top">Top</span></td>
+              </tr>
+              <tr style="background:#FFFBEB;">
+                <td class="rank-num" style="color:#92400E;">−3</td>
+                <td style="font-weight:600;color:#0f172a;">Saffron Palace Ind.</td>
+                <td style="color:#EF4444;font-weight:600;">₹0.9L</td>
+                <td style="color:#EF4444;font-weight:600;">34</td>
+                <td><div style="display:flex;align-items:center;gap:4px;"><div style="width:40px;height:5px;border-radius:3px;background:#f1f5f9;overflow:hidden;"><div style="width:28%;height:100%;background:#EF4444;border-radius:3px;"></div></div><span style="font-size:11px;color:#B91C1C;font-weight:600;">28</span></div></td>
+                <td><span class="status-pill low">Low</span></td>
+              </tr>
+              <tr style="background:#FEF2F2;">
+                <td class="rank-num" style="color:#92400E;">−2</td>
+                <td style="font-weight:600;color:#0f172a;">Budget Stay Indore</td>
+                <td style="color:#EF4444;font-weight:600;">₹0.6L</td>
+                <td style="color:#EF4444;font-weight:600;">41</td>
+                <td><div style="display:flex;align-items:center;gap:4px;"><div style="width:40px;height:5px;border-radius:3px;background:#f1f5f9;overflow:hidden;"><div style="width:19%;height:100%;background:#EF4444;border-radius:3px;"></div></div><span style="font-size:11px;color:#B91C1C;font-weight:600;">19</span></div></td>
+                <td><span class="status-pill low">Low</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ACTION CENTER -->
+      <div class="card" style="border:0.5px solid #c7d2fe;background:linear-gradient(135deg,#EEF2FF 0%,#F0FDF4 100%);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="width:26px;height:26px;background:#1D4ED8;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;">⚡</div>
+            <div class="card-title" style="color:#1e1b4b;">AI Action Center</div>
+          </div>
+          <span style="font-size:10px;font-weight:600;padding:2px 8px;background:#EEF2FF;color:#3730a3;border-radius:20px;border:0.5px solid #a5b4fc;">4 actions pending</span>
+        </div>
+        <div class="card-sub" style="margin-bottom:12px;">AI-generated recommendations for your region</div>
+        <div class="action-grid">
+          <div class="action-item critical">
+            <div class="action-icon">🚨</div>
+            <div class="action-body">
+              <div class="action-title">Suspend Hotel Saffron Palace</div>
+              <div class="action-desc">34 complaints in 30 days. Hygiene & safety violations. Immediate action required.</div>
+              <button class="action-btn" onclick="sendPrompt('Show full complaint history for Hotel Saffron Palace and draft a suspension notice')">Suspend Now →</button>
+            </div>
+          </div>
+          <div class="action-item warning">
+            <div class="action-icon">💰</div>
+            <div class="action-body">
+              <div class="action-title">Increase pricing in Mysore by 12%</div>
+              <div class="action-desc">Festival demand surge detected. High search volume with supply gap.</div>
+              <button class="action-btn" onclick="sendPrompt('Apply 12% price increase recommendation for all Mysore hotels and show projected revenue impact')">Apply Pricing →</button>
+            </div>
+          </div>
+          <div class="action-item info">
+            <div class="action-icon">🔍</div>
+            <div class="action-body">
+              <div class="action-title">Audit Indore Cluster</div>
+              <div class="action-desc">Revenue leakage suspected in 3 hotels. Offline booking pattern detected.</div>
+              <button class="action-btn" onclick="sendPrompt('Generate a full audit report for the Indore cluster with suspected offline booking hotels')">Start Audit →</button>
+            </div>
+          </div>
+          <div class="action-item success">
+            <div class="action-icon">📈</div>
+            <div class="action-body">
+              <div class="action-title">Boost listings in Haridwar Ghat</div>
+              <div class="action-desc">Kumbh season drives +28% inflow. Inventory underrepresented on platform.</div>
+              <button class="action-btn" onclick="sendPrompt('Create a listing boost plan for Haridwar Ghat zone hotels with pricing and visibility recommendations')">Boost Now →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const fontBase = { family: "'DM Sans', 'Segoe UI', sans-serif", size: 11 };
+const gridColor = '#F1F5F9';
+const textColor = '#94a3b8';
+
+new Chart(document.getElementById('complaintBar'), {
+  type: 'bar',
+  data: {
+    labels: ['Hygiene', 'Safety', 'Room Mismatch', 'Staff', 'Noise'],
+    datasets: [{
+      label: 'Complaints',
+      data: [34, 21, 18, 12, 8],
+      backgroundColor: ['#EF4444','#F59E0B','#1D4ED8','#7C3AED','#64748b'],
+      borderRadius: 5,
+      borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: textColor, font: fontBase } },
+      y: { grid: { color: gridColor }, ticks: { color: textColor, font: fontBase }, border: { display: false } }
+    }
+  }
+});
+
+new Chart(document.getElementById('complaintLine'), {
+  type: 'line',
+  data: {
+    labels: ['Nov','Dec','Jan','Feb','Mar','Apr'],
+    datasets: [{
+      data: [62,58,71,65,78,93],
+      borderColor: '#EF4444',
+      backgroundColor: 'rgba(239,68,68,0.08)',
+      tension: 0.4,
+      fill: true,
+      pointBackgroundColor: '#EF4444',
+      pointRadius: 3,
+      borderWidth: 2
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: textColor, font: { size: 10 } } },
+      y: { display: false }
+    }
+  }
+});
+
+new Chart(document.getElementById('sentimentPie'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Positive','Neutral','Negative'],
+    datasets: [{
+      data: [72, 18, 10],
+      backgroundColor: ['#22C55E','#F59E0B','#EF4444'],
+      borderWidth: 0,
+      hoverOffset: 4
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    cutout: '65%'
+  }
+});
+
+new Chart(document.getElementById('socialLine'), {
+  type: 'line',
+  data: {
+    labels: ['Nov','Dec','Jan','Feb','Mar','Apr'],
+    datasets: [{
+      data: [320,410,380,520,490,610],
+      borderColor: '#7C3AED',
+      backgroundColor: 'rgba(124,58,237,0.06)',
+      tension: 0.4,
+      fill: true,
+      pointRadius: 3,
+      pointBackgroundColor: '#7C3AED',
+      borderWidth: 2
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: textColor, font: { size: 10 } } },
+      y: { display: false }
+    }
+  }
+});
+
+new Chart(document.getElementById('demandLine'), {
+  type: 'line',
+  data: {
+    labels: ['W1','W2','W3','W4','W5','W6','W7','W8'],
+    datasets: [
+      {
+        label: 'Search Demand',
+        data: [820,950,870,1100,1050,1280,1320,1410],
+        borderColor: '#1D4ED8',
+        backgroundColor: 'rgba(29,78,216,0.06)',
+        tension: 0.4,
+        fill: true,
+        pointRadius: 2,
+        borderWidth: 2
+      },
+      {
+        label: 'Bookings',
+        data: [620,720,680,820,790,940,1010,1090],
+        borderColor: '#22C55E',
+        backgroundColor: 'rgba(34,197,94,0.06)',
+        tension: 0.4,
+        fill: true,
+        pointRadius: 2,
+        borderWidth: 2,
+        borderDash: [4,2]
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: textColor, font: { size: 10 } } },
+      y: { display: false }
+    }
+  }
+});
+</script>
